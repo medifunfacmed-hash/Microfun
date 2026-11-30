@@ -2,7 +2,7 @@
 // CONFIGURACIÓN DE CLAVE API DE GEMINI
 // Coloca aquí tu API Key de Google AI Studio (o usa un endpoint backend proxy)
 // =========================================================================
-const GEMINI_API_KEY = "AQ.Ab8RN6Ik1gYMJUa1clWibq1V7Zqash1Wtfuc-fkS-sTeidvnEQ"; 
+const GEMINI_API_KEY = "AQ.Ab8RN6Ik1gYMJUa1clWibq1V7Zqash1Wtfuc-fkS-sTeidvnEQ";
 const GEMINI_MODEL = "gemini-3-flash-preview";
 
 // Configuración de PDF.js
