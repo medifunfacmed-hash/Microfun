@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>¿Quién es este puchamon? — Microbiología Médica Interactiva</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+
+  <!-- Librerías reales de extracción en navegador (sin almacenamiento externo) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body>
+
+  <!-- Barra de navegación superior -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <button class="brand" onclick="navigateTo('home')" aria-label="Volver al inicio">
+        <span class="brand-badge">🔬</span>
+        <span>¿Quién es este puchamon?</span>
+      </button>
+
+      <nav class="nav-pills" aria-label="Navegación rápida de niveles">
+        <button class="nav-pill" data-nav="home" onclick="navigateTo('home')">Inicio</button>
+        <button class="nav-pill" data-nav="bacteriologia" onclick="openLevel('bacteriologia')">🦠 Bacteriología</button>
+        <button class="nav-pill" data-nav="virologia" onclick="openLevel('virologia')">🧬 Virología</button>
+        <button class="nav-pill" data-nav="micologia" onclick="openLevel('micologia')">🍄 Micología</button>
+        <button class="nav-pill" data-nav="parasitologia" onclick="openLevel('parasitologia')">🪱 Parasitología</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== VISTA 1: INICIO ==================== -->
+    <section id="view-home" class="view active">
+      <div class="container">
+        <div class="hero-card">
+          <div class="hero-grid">
+            <div>
+              <div class="free-pill">✨ 100% Gratuito • Sin registros • Privacidad total</div>
+              <h1 class="hero-title">¿Quién es este puchamon?</h1>
+              <p class="hero-subtitle">«¡Pon a prueba tus conocimientos de microbiología!»</p>
+              <p class="hero-desc">
+                Transforma tus propios apuntes, presentaciones y artículos de clase en partidas interactivas y fichas médicas de estudio. Sube tus documentos en cada rama de la microbiología y domina morfología, tinciones, patogenia, cuadros clínicos y diagnóstico.
+              </p>
+              <div class="hero-actions">
+                <button class="btn btn-primary" onclick="scrollToLevels()">
+                  🎮 ¡COMENZAR A JUGAR!
+                </button>
+                <button class="btn btn-secondary" onclick="openInstructionsModal()">
+                  📖 INSTRUCCIONES
+                </button>
+              </div>
+            </div>
+
+            <!-- Ilustración Principal Única y Estática -->
+            <div class="hero-illustration-wrap">
+              <svg class="hero-svg" viewBox="0 0 600 320" role="img" aria-label="Ilustración caricaturesca fija de bacteria, virus, hongo y parásito">
+                <defs>
+                  <linearGradient id="bgStage" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#FFFDF9"/>
+                    <stop offset="100%" stop-color="#F5EDE3"/>
+                  </linearGradient>
+                </defs>
+                <!-- Fondo unificado suave -->
+                <rect x="10" y="10" width="580" height="300" rx="28" fill="url(#bgStage)" stroke="#E4D7C7" stroke-width="2.5"/>
+                <circle cx="95" cy="145" r="54" fill="#C5E8D0" opacity="0.55"/>
+                <circle cx="232" cy="145" r="54" fill="#C6DFF5" opacity="0.55"/>
+                <circle cx="368" cy="145" r="54" fill="#F5D1DE" opacity="0.55"/>
+                <circle cx="505" cy="145" r="54" fill="#DCCDF3" opacity="0.55"/>
+
+                <!-- Línea base conectora -->
+                <line x1="45" y1="226" x2="555" y2="226" stroke="#DFD2C2" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 8"/>
+
+                <!-- 1. BACTERIA (Verde pastel) -->
+                <g transform="translate(95, 145)">
+                  <path d="M-38,-14 Q-54,-22 -60,-10" fill="none" stroke="#68A881" stroke-width="3.5" stroke-linecap="round"/>
+                  <path d="M-38,10 Q-56,18 -62,6" fill="none" stroke="#68A881" stroke-width="3.5" stroke-linecap="round"/>
+                  <line x1="-22" y1="-26" x2="-26" y2="-35" stroke="#538D6A" stroke-width="2.5" stroke-linecap="round"/>
+                  <line x1="0" y1="-28" x2="0" y2="-38" stroke="#538D6A" stroke-width="2.5" stroke-linecap="round"/>
+                  <line x1="22" y1="-26" x2="26" y2="-35" stroke="#538D6A" stroke-width="2.5" stroke-linecap="round"/>
+                  <line x1="-22" y1="26" x2="-26" y2="35" stroke="#538D6A" stroke-width="2.5" stroke-linecap="round"/>
+                  <line x1="0" y1="28" x2="0" y2="38" stroke="#538D6A" stroke-width="2.5" stroke-linecap="round"/>
+                  <line x1="22" y1="26" x2="26" y2="35" stroke="#538D6A" stroke-width="2.5" stroke-linecap="round"/>
+                  <rect x="-40" y="-26" width="80" height="52" rx="26" fill="#A5DCBA" stroke="#4D8062" stroke-width="3"/>
+                  <circle cx="-13" cy="-4" r="4.5" fill="#3B3530"/>
+                  <circle cx="13" cy="-4" r="4.5" fill="#3B3530"/>
+                  <circle cx="-11.5" cy="-5.5" r="1.5" fill="#FFFFFF"/>
+                  <circle cx="14.5" cy="-5.5" r="1.5" fill="#FFFFFF"/>
+                  <ellipse cx="-21" cy="4" rx="4.5" ry="2.8" fill="#F29CB8" opacity="0.7"/>
+                  <ellipse cx="21" cy="4" rx="4.5" ry="2.8" fill="#F29CB8" opacity="0.7"/>
+                  <path d="M-7,6 Q0,13 7,6" fill="none" stroke="#3B3530" stroke-width="2.6" stroke-linecap="round"/>
+                </g>
+                <rect x="44" y="242" width="102" height="28" rx="14" fill="#C5E8D0" stroke="#7BB48F" stroke-width="1.5"/>
+                <text x="95" y="260" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13" font-weight="600" fill="#2E543D">Bacteriología</text>
+
+                <!-- 2. VIRUS (Azul pastel) -->
+                <g transform="translate(232, 145)">
+                  <line x1="0" y1="-34" x2="0" y2="-48" stroke="#5586B5" stroke-width="3.2" stroke-linecap="round"/>
+                  <circle cx="0" cy="-50" r="5" fill="#8FBCE8" stroke="#5586B5" stroke-width="2.2"/>
+                  <line x1="0" y1="34" x2="0" y2="48" stroke="#5586B5" stroke-width="3.2" stroke-linecap="round"/>
+                  <circle cx="0" cy="50" r="5" fill="#8FBCE8" stroke="#5586B5" stroke-width="2.2"/>
+                  <line x1="-34" y1="0" x2="-48" y2="0" stroke="#5586B5" stroke-width="3.2" stroke-linecap="round"/>
+                  <circle cx="-50" cy="0" r="5" fill="#8FBCE8" stroke="#5586B5" stroke-width="2.2"/>
+                  <line x1="34" y1="0" x2="48" y2="0" stroke="#5586B5" stroke-width="3.2" stroke-linecap="round"/>
+                  <circle cx="50" cy="0" r="5" fill="#8FBCE8" stroke="#5586B5" stroke-width="2.2"/>
+                  <line x1="-24" y1="-24" x2="-35" y2="-35" stroke="#5586B5" stroke-width="3" stroke-linecap="round"/>
+                  <circle cx="-37" cy="-37" r="4.5" fill="#8FBCE8" stroke="#5586B5" stroke-width="2"/>
+                  <line x1="24" y1="-24" x2="35" y2="-35" stroke="#5586B5" stroke-width="3" stroke-linecap="round"/>
+                  <circle cx="37" cy="-37" r="4.5" fill="#8FBCE8" stroke="#5586B5" stroke-width="2"/>
+                  <line x1="-24" y1="24" x2="-35" y2="35" stroke="#5586B5" stroke-width="3" stroke-linecap="round"/>
+                  <circle cx="-37" cy="37" r="4.5" fill="#8FBCE8" stroke="#5586B5" stroke-width="2"/>
+                  <line x1="24" y1="24" x2="35" y2="35" stroke="#5586B5" stroke-width="3" stroke-linecap="round"/>
+                  <circle cx="37" cy="37" r="4.5" fill="#8FBCE8" stroke="#5586B5" stroke-width="2"/>
+                  <polygon points="0,-35 30,-17 30,17 0,35 -30,17 -30,-17" fill="#A9CFF2" stroke="#4D79A6" stroke-width="3" stroke-linejoin="round"/>
+                  <circle cx="-11" cy="-3" r="4.2" fill="#3B3530"/>
+                  <circle cx="11" cy="-3" r="4.2" fill="#3B3530"/>
+                  <circle cx="-9.5" cy="-4.5" r="1.4" fill="#FFFFFF"/>
+                  <circle cx="12.5" cy="-4.5" r="1.4" fill="#FFFFFF"/>
+                  <ellipse cx="-18" cy="4" rx="4" ry="2.5" fill="#F29CB8" opacity="0.7"/>
+                  <ellipse cx="18" cy="4" rx="4" ry="2.5" fill="#F29CB8" opacity="0.7"/>
+                  <path d="M-6,6 Q0,12 6,6" fill="none" stroke="#3B3530" stroke-width="2.5" stroke-linecap="round"/>
+                </g>
+                <rect x="186" y="242" width="92" height="28" rx="14" fill="#C6DFF5" stroke="#7AA4CE" stroke-width="1.5"/>
+                <text x="232" y="260" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13" font-weight="600" fill="#2A4D70">Virología</text>
+
+                <!-- 3. HONGO / LEVADURA (Rosa pastel) -->
+                <g transform="translate(368, 145)">
+                  <circle cx="26" cy="-24" r="15" fill="#F4B7CE" stroke="#9C5772" stroke-width="2.8"/>
+                  <circle cx="23" cy="-26" r="2.2" fill="#3B3530"/>
+                  <circle cx="30" cy="-26" r="2.2" fill="#3B3530"/>
+                  <path d="M24,-20 Q26.5,-17 29,-20" fill="none" stroke="#3B3530" stroke-width="1.8" stroke-linecap="round"/>
+                  <ellipse cx="-4" cy="4" rx="30" ry="34" fill="#F5C0D4" stroke="#9C5772" stroke-width="3"/>
+                  <circle cx="-14" cy="0" r="4.3" fill="#3B3530"/>
+                  <circle cx="6" cy="0" r="4.3" fill="#3B3530"/>
+                  <circle cx="-12.5" cy="-1.5" r="1.4" fill="#FFFFFF"/>
+                  <circle cx="7.5" cy="-1.5" r="1.4" fill="#FFFFFF"/>
+                  <ellipse cx="-21" cy="7" rx="4.2" ry="2.6" fill="#E87EA4" opacity="0.65"/>
+                  <ellipse cx="13" cy="7" rx="4.2" ry="2.6" fill="#E87EA4" opacity="0.65"/>
+                  <path d="M-10,9 Q-4,15 2,9" fill="none" stroke="#3B3530" stroke-width="2.5" stroke-linecap="round"/>
+                </g>
+                <rect x="322" y="242" width="92" height="28" rx="14" fill="#F5D1DE" stroke="#C6879F" stroke-width="1.5"/>
+                <text x="368" y="260" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13" font-weight="600" fill="#6E344B">Micología</text>
+
+                <!-- 4. PARÁSITO / TROFOZOÍTO (Morado pastel) -->
+                <g transform="translate(505, 145)">
+                  <path d="M-26,-26 Q-42,-36 -48,-24" fill="none" stroke="#765CA3" stroke-width="2.6" stroke-linecap="round"/>
+                  <path d="M26,-26 Q42,-36 48,-24" fill="none" stroke="#765CA3" stroke-width="2.6" stroke-linecap="round"/>
+                  <path d="M-28,12 Q-46,16 -50,28" fill="none" stroke="#765CA3" stroke-width="2.6" stroke-linecap="round"/>
+                  <path d="M28,12 Q46,16 50,28" fill="none" stroke="#765CA3" stroke-width="2.6" stroke-linecap="round"/>
+                  <path d="M-10,36 Q-14,50 -8,56" fill="none" stroke="#765CA3" stroke-width="2.6" stroke-linecap="round"/>
+                  <path d="M10,36 Q14,50 8,56" fill="none" stroke="#765CA3" stroke-width="2.6" stroke-linecap="round"/>
+                  <path d="M0,-38 C24,-38 34,-16 30,8 C26,28 12,38 0,38 C-12,38 -26,28 -30,8 C-34,-16 -24,-38 0,-38 Z" fill="#CBB6EC" stroke="#6E5499" stroke-width="3"/>
+                  <circle cx="-12" cy="-8" r="8" fill="#FFFDF9" stroke="#6E5499" stroke-width="2.2"/>
+                  <circle cx="-12" cy="-8" r="3.8" fill="#3B3530"/>
+                  <circle cx="-10.8" cy="-9.2" r="1.3" fill="#FFFFFF"/>
+                  <circle cx="12" cy="-8" r="8" fill="#FFFDF9" stroke="#6E5499" stroke-width="2.2"/>
+                  <circle cx="12" cy="-8" r="3.8" fill="#3B3530"/>
+                  <circle cx="13.2" cy="-9.2" r="1.3" fill="#FFFFFF"/>
+                  <ellipse cx="-18" cy="4" rx="4" ry="2.4" fill="#F29CB8" opacity="0.7"/>
+                  <ellipse cx="18" cy="4" rx="4" ry="2.4" fill="#F29CB8" opacity="0.7"/>
+                  <path d="M-7,10 Q0,17 7,10" fill="none" stroke="#3B3530" stroke-width="2.5" stroke-linecap="round"/>
+                </g>
+                <rect x="453" y="242" width="104" height="28" rx="14" fill="#DCCDF3" stroke="#977EC2" stroke-width="1.5"/>
+                <text x="505" y="260" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13" font-weight="600" fill="#46316B">Parasitología</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- Presentación visual de los cuatro niveles -->
+        <div id="levels-section" class="section-header">
+          <h2>Elige tu mundo microbiano</h2>
+          <p>Cada nivel guarda sus propios documentos, preguntas y tarjetas de forma independiente.</p>
+        </div>
+
+        <div class="levels-grid">
+          <article class="level-card card-bacteriologia" onclick="openLevel('bacteriologia')">
+            <div class="level-icon-box">🦠</div>
+            <span class="level-tag">Nivel 1 • Verde Pastel</span>
+            <h3>Bacteriología</h3>
+            <p>Cocos, bacilos, espiroquetas, tinciones de Gram y Ziehl-Neelsen, toxinas, medios de cultivo y antibiograma.</p>
+            <div class="level-footer">
+              <span class="level-count-badge" id="home-count-bacteriologia">0 preguntas listas</span>
+              <span class="level-arrow">Entrar →</span>
+            </div>
+          </article>
+
+          <article class="level-card card-virologia" onclick="openLevel('virologia')">
+            <div class="level-icon-box">🧬</div>
+            <span class="level-tag">Nivel 2 • Azul Pastel</span>
+            <h3>Virología</h3>
+            <p>Virus ADN y ARN, cápside, envoltura, replicación viral, tropismo celular, latencia y diagnóstico molecular.</p>
+            <div class="level-footer">
+              <span class="level-count-badge" id="home-count-virologia">0 preguntas listas</span>
+              <span class="level-arrow">Entrar →</span>
+            </div>
+          </article>
+
+          <article class="level-card card-micologia" onclick="openLevel('micologia')">
+            <div class="level-icon-box">🍄</div>
+            <span class="level-tag">Nivel 3 • Rosa Pastel</span>
+            <h3>Micología</h3>
+            <p>Levaduras, mohos, hongos dimórficos, micosis superficiales, subcutáneas, profundas y oportunistas.</p>
+            <div class="level-footer">
+              <span class="level-count-badge" id="home-count-micologia">0 preguntas listas</span>
+              <span class="level-arrow">Entrar →</span>
+            </div>
+          </article>
+
+          <article class="level-card card-parasitologia" onclick="openLevel('parasitologia')">
+            <div class="level-icon-box">🪱</div>
+            <span class="level-tag">Nivel 4 • Morado Pastel</span>
+            <h3>Parasitología</h3>
+            <p>Protozoarios, helmintos y artrópodos; ciclos biológicos, formas infectantes, vectores y coproparasitoscópicos.</p>
+            <div class="level-footer">
+              <span class="level-count-badge" id="home-count-parasitologia">0 preguntas listas</span>
+              <span class="level-arrow">Entrar →</span>
+            </div>
+          </article>
+        </div>
+
+        <!-- Leyenda educativa y gratuita -->
+        <aside class="academic-banner" aria-label="Aviso educativo y gratuidad">
+          <div class="academic-banner-icon">🎓</div>
+          <div>
+            <strong>«Material gratuito creado por y para estudiantes de medicina»</strong>
+            <p>
+              Esta plataforma es un material de apoyo educativo 100% gratuito para el aprendizaje y repaso de la microbiología médica. No sustituye las clases, la bibliografía especializada, las indicaciones docentes ni el programa académico oficial vigente. Tus archivos se procesan únicamente para generar tus preguntas y fichas de sesión sin almacenar datos personales.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 2: PANEL DE NIVEL ==================== -->
+    <section id="view-level" class="view">
+      <div class="container">
+        <div id="level-banner" class="level-header-banner">
+          <div class="level-header-top">
+            <div class="level-title-group">
+              <div id="lvl-icon" class="level-big-icon">🦠</div>
+              <div>
+                <span id="lvl-pill" class="level-tag">Nivel 1</span>
+                <h1 id="lvl-title">Bacteriología</h1>
+                <p id="lvl-desc">Descripción del nivel</p>
+              </div>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm" onclick="navigateTo('home')">← Volver al menú</button>
+              <button class="btn btn-danger-soft btn-sm" onclick="clearCurrentLevelData()">🗑️ Limpiar nivel</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="level-workspace">
+          <!-- Columna Izquierda: Carga de documentos -->
+          <div class="panel-card">
+            <div class="panel-title-row">
+              <div>
+                <h2>CARGA TUS ARCHIVOS DE ESTUDIO</h2>
+                <p class="panel-subtitle">¡Sube tus apuntes y prepara tus puchamones!</p>
+              </div>
+            </div>
+            <p style="font-size:0.92rem; color:var(--text-muted); margin-bottom:14px;">
+              Carga tus documentos de estudio para generar preguntas y tarjetas automáticamente.
+            </p>
+
+            <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Área para arrastrar y soltar documentos">
+              <div class="dropzone-icon">📂</div>
+              <h4>Arrastra y suelta tus archivos aquí</h4>
+              <p>O haz clic para explorar tus apuntes desde tu dispositivo</p>
+              <button type="button" class="btn btn-primary btn-sm" onclick="event.stopPropagation(); document.getElementById('file-input').click()">
+                SELECCIONAR ARCHIVOS
+              </button>
+              <div class="formats-badge">Formatos: PDF, DOC, DOCX, PPT, PPTX, TXT, JPG, JPEG, PNG</div>
+              <input id="file-input" type="file" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.jpg,.jpeg,.png" hidden />
+            </div>
+
+            <div id="file-list" class="file-list"></div>
+
+            <!-- Barra de 8 pasos de procesamiento -->
+            <div id="process-box" class="process-box">
+              <div class="process-header">
+                <span id="process-step-label">1. Recepción del archivo</span>
+                <span id="process-percent">0%</span>
+              </div>
+              <div class="progress-track">
+                <div id="process-bar" class="progress-fill"></div>
+              </div>
+              <p id="process-detail" class="process-detail">Preparando lectura de documentos...</p>
+            </div>
+
+            <div id="process-error" class="error-banner" role="alert"></div>
+
+            <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
+              <button id="btn-process" class="btn btn-primary" style="flex:1;" onclick="processUploadedFiles()" disabled>
+                ✨ ANALIZAR Y GENERAR PUCHAMONES
+              </button>
+            </div>
+          </div>
+
+          <!-- Columna Derecha: Configuración y Modos de Juego -->
+          <div class="panel-card">
+            <div class="panel-title-row">
+              <div>
+                <h2>CONFIGURACIÓN DE PARTIDA</h2>
+                <p class="panel-subtitle">Personaliza tu sesión de entrenamiento</p>
+              </div>
+              <span id="bank-status-pill" class="level-count-badge">0 preguntas disponibles</span>
+            </div>
+
+            <div class="review-callout">
+              <span style="font-size:0.9rem; font-weight:700;">Revisa tus preguntas y fichas antes de jugar:</span>
+              <button id="btn-open-review" class="btn btn-secondary btn-sm" onclick="openReviewView()" disabled>
+                🔍 Revisar tarjetas (<span id="review-count-btn">0</span>)
+              </button>
+            </div>
+
+            <div class="config-box">
+              <div style="font-weight:800; font-size:0.95rem; text-align:center;">
+                ¿CUÁNTAS PREGUNTAS QUIERES RESPONDER?
+              </div>
+              <div class="qty-controls">
+                <button type="button" class="qty-btn" onclick="changeQuestionCount(-1)" aria-label="Disminuir preguntas">−</button>
+                <input id="qty-input" class="qty-number" type="number" min="1" max="100" value="10" onchange="setQuestionCount(this.value)" />
+                <button type="button" class="qty-btn" onclick="changeQuestionCount(1)" aria-label="Aumentar preguntas">+</button>
+              </div>
+              <input id="qty-slider" class="qty-slider" type="range" min="1" max="100" value="10" oninput="setQuestionCount(this.value)" />
+              <div style="display:flex; justify-content:space-between; font-size:0.78rem; color:var(--text-muted); font-weight:700;">
+                <span>1 pregunta</span>
+                <span>Predeterminado: 10</span>
+                <span>100 preguntas</span>
+              </div>
+            </div>
+
+            <div id="validation-msg" class="validation-msg" role="alert"></div>
+
+            <div style="font-weight:800; font-size:0.92rem; margin-bottom:10px;">Selecciona modalidad de juego:</div>
+            <div class="modes-grid">
+              <div class="mode-option selected" data-mode="estudio" onclick="selectGameMode('estudio')">
+                <span class="mode-badge-emoji">📘</span>
+                <div>
+                  <strong>Modo Estudio</strong>
+                  <span>Retroalimentación inmediata, explicación y ficha del microorganismo tras cada respuesta.</span>
+                </div>
+              </div>
+
+              <div class="mode-option" data-mode="examen" onclick="selectGameMode('examen')">
+                <span class="mode-badge-emoji">⏱️</span>
+                <div>
+                  <strong>Modo Examen</strong>
+                  <span>Sin pistas ni respuestas durante la prueba; revisión completa y tarjetas al finalizar.</span>
+                </div>
+              </div>
+
+              <div class="mode-option" data-mode="repaso" onclick="selectGameMode('repaso')">
+                <span class="mode-badge-emoji">🔁</span>
+                <div>
+                  <strong>Modo Repaso de Errores</strong>
+                  <span>Practica exclusivamente las preguntas falladas en este nivel (<span id="mistakes-count-label">0</span> pendientes).</span>
+                </div>
+              </div>
+            </div>
+
+            <button class="btn btn-primary" style="width:100%; font-size:1.05rem; padding:15px;" onclick="confirmAndStartGame()">
+              🚀 CONFIRMAR Y COMENZAR
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 3: REVISIÓN DE PREGUNTAS Y TARJETAS ==================== -->
+    <section id="view-review" class="view">
+      <div class="container">
+        <div class="panel-card" style="margin-bottom:20px;">
+          <div class="level-header-top">
+            <div>
+              <span id="rev-level-pill" class="level-tag">Revisión de contenido</span>
+              <h1 style="font-size:1.6rem;">Banco de Preguntas y Tarjetas Informativas</h1>
+              <p style="color:var(--text-muted); font-size:0.94rem;">
+                Verifica las preguntas generadas a partir de tus archivos, elimina las que no necesites o genera más antes de jugar.
+              </p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm" onclick="backToCurrentLevel()">← Volver al nivel</button>
+              <button class="btn btn-secondary btn-sm" onclick="regenerateMoreQuestions()">🔄 Volver a generar preguntas</button>
+              <button class="btn btn-primary btn-sm" onclick="backToCurrentLevel()">
+                ✅ ¡MIS TARJETAS ESTÁN LISTAS, COMENZAR A JUGAR!
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="review-list" class="review-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 4: PARTIDA ACTIVA ==================== -->
+    <section id="view-game" class="view">
+      <div class="container">
+        <div class="game-hud">
+          <div class="hud-stats">
+            <div class="hud-chip">⭐ Puntos: <strong id="hud-score">0</strong></div>
+            <div class="hud-chip">🔥 Racha: <strong id="hud-streak">0</strong></div>
+            <div class="hud-chip">✅ <strong id="hud-correct">0</strong> &nbsp;|&nbsp; ❌ <strong id="hud-wrong">0</strong></div>
+          </div>
+          <div style="display:flex; align-items:center; gap:12px;">
+            <span id="hud-mode-badge" class="level-tag">Modo Estudio</span>
+            <button class="btn btn-secondary btn-sm" onclick="abortGame()">Salir</button>
+          </div>
+          <div class="game-progress-wrap">
+            <div class="game-progress-meta">
+              <span id="hud-progress-text">Pregunta 1 de 10</span>
+              <span id="hud-progress-pct">0% completado</span>
+            </div>
+            <div class="progress-track">
+              <div id="hud-progress-bar" class="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="question-card">
+          <div class="q-meta-row">
+            <span id="q-topic-badge" class="level-tag">Identificación</span>
+            <span id="q-source-badge" style="font-size:0.8rem; color:var(--text-muted); font-weight:700;"></span>
+          </div>
+
+          <div id="q-media-box" class="q-media-box" style="display:none;"></div>
+
+          <div id="q-stem" class="q-stem">Enunciado de la pregunta...</div>
+
+          <div id="q-options" class="options-list"></div>
+
+          <div style="margin-top:20px; display:flex; gap:12px; flex-wrap:wrap;">
+            <button id="btn-confirm-answer" class="btn btn-primary" onclick="confirmAnswer()" disabled>
+              CONFIRMAR RESPUESTA
+            </button>
+            <button id="btn-next-question" class="btn btn-primary" onclick="nextQuestion()" style="display:none;">
+              SIGUIENTE →
+            </button>
+          </div>
+
+          <!-- Retroalimentación en Modo Estudio / Repaso -->
+          <div id="q-feedback" class="feedback-box">
+            <div id="fb-title" class="feedback-title"></div>
+            <p id="fb-explanation" style="font-size:0.95rem;"></p>
+            <div id="fb-card-container" style="margin-top:16px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VISTA 5: RESULTADOS ==================== -->
+    <section id="view-results" class="view">
+      <div class="container">
+        <div class="results-hero">
+          <div id="res-trophy" style="font-size:3.2rem; margin-bottom:6px;">🏆</div>
+          <h1 id="res-heading">¡Entrenamiento Completado!</h1>
+          <p id="res-subheading" style="color:var(--text-muted); font-weight:700;">Nivel completado</p>
+
+          <div class="stats-grid">
+            <div class="stat-box">
+              <strong id="res-score">0</strong>
+              <span>Puntuación Total</span>
+            </div>
+            <div class="stat-box">
+              <strong id="res-accuracy">0%</strong>
+              <span>Porcentaje de Aciertos</span>
+            </div>
+            <div class="stat-box">
+              <strong id="res-correct">0 / 0</strong>
+              <span>Aciertos / Respondidas</span>
+            </div>
+            <div class="stat-box">
+              <strong id="res-wrong">0</strong>
+              <span>Errores</span>
+            </div>
+          </div>
+
+          <div style="margin-bottom:22px;">
+            <div style="font-weight:800; font-size:0.92rem; margin-bottom:8px;">Microorganismos estudiados en esta partida:</div>
+            <div id="res-organisms" class="studied-tags"></div>
+          </div>
+
+          <div class="hero-actions" style="justify-content:center;">
+            <button class="btn btn-primary" onclick="replaySameLevel()">🔄 VOLVER A JUGAR</button>
+            <button id="btn-review-mistakes" class="btn btn-secondary" onclick="startMistakesFromResults()">🔁 REPASAR MIS ERRORES</button>
+            <button class="btn btn-secondary" onclick="navigateTo('home')">🏠 VOLVER AL MENÚ PRINCIPAL</button>
+          </div>
+        </div>
+
+        <div class="section-header" style="margin-top:28px;">
+          <h2>Desglose de respuestas y Tarjetas Informativas</h2>
+          <p>Consulta la explicación y la ficha clínica completa de cada pregunta.</p>
+        </div>
+        <div id="results-breakdown" class="review-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL DE INSTRUCCIONES Y PRIVACIDAD ==================== -->
+  <div id="modal-instructions" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-inst-title">
+    <div class="modal-panel">
+      <div class="modal-top">
+        <h2 id="modal-inst-title">📖 ¿Cómo funciona «¿Quién es este puchamon?»?</h2>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('modal-instructions')">✕ Cerrar</button>
+      </div>
+      <div style="display:grid; gap:14px; font-size:0.95rem;">
+        <div class="panel-card" style="padding:14px;">
+          <strong>1. Elige uno de los 4 niveles independientes</strong>
+          <p style="color:var(--text-muted); margin-top:4px;">Bacteriología (verde), Virología (azul), Micología (rosa) o Parasitología (morado). Tus documentos nunca se mezclan entre niveles.</p>
+        </div>
+        <div class="panel-card" style="padding:14px;">
+          <strong>2. Sube tus propios apuntes (PDF, Word, PowerPoint, TXT o Imágenes)</strong>
+          <p style="color:var(--text-muted); margin-top:4px;">El sistema extrae texto, diapositivas e imágenes y aplica reconocimiento óptico (OCR) en documentos escaneados para crear preguntas fieles a tu material.</p>
+        </div>
+        <div class="panel-card" style="padding:14px;">
+          <strong>3. Revisa tus fichas, elige de 1 a 100 preguntas y juega</strong>
+          <p style="color:var(--text-muted); margin-top:4px;">Practica en <em>Modo Estudio</em> (retroalimentación inmediata y ficha clínica), <em>Modo Examen</em> o <em>Modo Repaso de Errores</em>.</p>
+        </div>
+        <div class="panel-card" style="padding:14px; background:#F8F4EE;">
+          <strong>🔒 Privacidad y Gratuidad Garantizada</strong>
+          <p style="color:var(--text-muted); margin-top:4px;">No solicitamos registro, correos ni datos personales. No usamos cookies de rastreo ni publicidad. Los archivos se analizan en tu sesión exclusivamente para generar tus tarjetas y puedes eliminarlos en cualquier momento.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL DE TARJETA INFORMATIVA INDIVIDUAL ==================== -->
+  <div id="modal-microcard" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-card-title">
+    <div class="modal-panel">
+      <div class="modal-top">
+        <h2 id="modal-card-title">Ficha Microbiológica</h2>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('modal-microcard')">✕ Cerrar</button>
+      </div>
+      <div id="modal-microcard-body"></div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
